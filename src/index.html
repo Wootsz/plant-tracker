@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plants</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#eaf0ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12211b" media="(prefers-color-scheme: dark)">
+<style>
+:root { color-scheme: light dark; --bg:#eaf0ea; --card:#fbfdfa; --ink:#17322a; --soft:#567066; --line:#cddacf; --edge:#76897e; --leaf:#1f5a43; --on:#fff; --water:#2f7fb0; --dry:#a8481f; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12211b; --card:#1b2e26; --ink:#e6f0e8; --soft:#9db5a8; --line:#304a3e; --edge:#6f8a7c; --leaf:#8fd08e; --on:#12211b; --water:#6db8e4; --dry:#f0946a; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+main { max-width: 560px; margin: auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom)); }
+h1, h2, .name { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 17px; margin: 28px 0 10px; }
+header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+p { margin: 0; }
+h1, h2, p, .when, dd, li, #toast span { overflow-wrap: anywhere; }
+h1:focus { outline: none; }
+header > div { min-width: 0; }
+#body header { position: sticky; top: 0; z-index: 1; margin: -20px -16px 0; padding: 20px 16px 10px; background: var(--bg); }
+.soft { color: var(--soft); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; border-radius: 14px; min-height: 48px; padding: 0 18px; font-weight: 600; }
+button:disabled { opacity: .55; }
+:focus-visible { outline: 3px solid var(--water); outline-offset: 2px; }
+.main { background: var(--leaf); color: var(--on); }
+.line { border: 1.5px solid var(--line); }
+.danger { color: var(--dry); }
+.icon { padding: 0; width: 48px; flex: none; display: grid; place-items: center; }
+.plant { display: flex; align-items: stretch; background: var(--card); border-radius: 18px; margin-bottom: 10px; overflow: hidden; }
+.open { flex: 1; min-width: 0; display: flex; gap: 14px; align-items: center; text-align: left; padding: 10px 6px 10px 10px; font-weight: 400; border-radius: 18px; }
+.pic { width: 62px; height: 76px; border-radius: 31px 31px 10px 10px; object-fit: cover; background: var(--line); flex: none; display: grid; place-items: center; color: var(--soft); }
+.info { min-width: 0; flex: 1; }
+.name { font-weight: 650; font-size: 17px; overflow-wrap: anywhere; }
+.when { font-size: 14px; color: var(--soft); }
+.late .when { color: var(--dry); font-weight: 600; }
+.level { height: 6px; border-radius: 3px; background: var(--line); margin-top: 8px; overflow: hidden; }
+.level i { display: block; height: 100%; background: var(--water); border-radius: 3px; transition: width .4s; }
+.act { display: flex; align-items: center; padding-right: 10px; }
+.drop { width: 52px; height: 52px; border-radius: 50%; color: var(--water); border: 1.5px solid var(--line); }
+.plant { flex-wrap: wrap; }
+.extra { flex: 1 0 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 6px 10px 6px 14px; font-size: 15px; }
+.extra button { min-height: 44px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 20px 0 10px; } .bar h2 { margin: 0; }
+.icons { display: flex; flex: none; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal > span { font-size: 13px; color: var(--soft); }
+.cal button { padding: 4px 0; min-height: 62px; display: grid; align-content: start; justify-items: center; gap: 3px; font-weight: 400; border: 1.5px solid transparent; }
+.cal button[aria-pressed=true] { background: var(--card); border-color: var(--edge); }
+.cal .now { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.count { text-align: center; min-width: 24px; border-radius: 12px; font-size: 13px; line-height: 20px; font-weight: 650; border: 1.5px solid var(--water); color: var(--water); }
+.count.done { background: var(--water); color: var(--card); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dry); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--soft); } .key span { display: flex; align-items: center; gap: 6px; }
+.names { display: grid; gap: 6px; } .names button { background: var(--card); text-align: left; font-weight: 600; }
+.part { background: var(--card); border-radius: 18px; padding: 14px 16px; display: grid; gap: 10px; } .part h2 { margin: 0; }
+textarea { font: inherit; font-weight: 400; color: inherit; width: 100%; min-height: 76px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--edge); background: var(--card); }
+summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; } summary::after { content: "+"; margin-left: auto; font-size: 22px; } [open] > summary::after { content: "–"; }
+.late .drop { background: var(--water); color: var(--card); border-color: var(--water); }
+.add { position: fixed; left: 0; right: 0; bottom: 0; padding: 24px 16px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 40%); pointer-events: none; }
+.add button { pointer-events: auto; display: block; width: 100%; max-width: 528px; margin: auto; min-height: 54px; }
+.note { background: var(--card); border-radius: 18px; padding: 16px; margin-top: 20px; display: grid; gap: 12px; }
+.note ol { margin: 0; padding-left: 20px; }
+dialog { border: 0; padding: 0; width: 100%; max-width: 560px; max-height: 94dvh; margin: auto auto 0; background: var(--bg); color: var(--ink); border-radius: 24px 24px 0 0; }
+dialog::backdrop { background: #0a1611a0; }
+dialog { overscroll-behavior: contain; }
+#body > * { grid-template-columns: minmax(0, 1fr); padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; min-width: 0; }
+input, select { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--edge); background: var(--card); font-weight: 400; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+section { display: grid; gap: 14px; }
+dl { margin: 0; background: var(--card); border-radius: 18px; padding: 4px 16px; }
+dl > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+dl > div:last-child { border: 0; }
+dt { font-size: 14px; color: var(--soft); }
+dd { margin: 2px 0 0; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+@media (max-width: 350px) { .two { grid-template-columns: 1fr; } }
+.row { display: flex; gap: 10px; } .row > button { flex: 1; }
+.photo { height: 190px; border-radius: 95px 95px 18px 18px; width: 160px; margin: auto; padding: 0; overflow: hidden; background: var(--card); border: 1.5px dashed var(--line); }
+select { padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237b9488' stroke-width='2'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+.photo { display: grid; place-items: center; color: var(--soft); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#toast { position: fixed; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); max-width: 528px; margin: auto; inset-block-start: auto; border: 0; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 6px 6px 6px 16px; width: auto; }
+#toast > div { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 8px; }
+#toast button { min-height: 44px; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="sheet" aria-labelledby="title"><div id="body"></div></dialog>
+<div id="toast" popover="manual" role="status"><div><span></span><button hidden>Undo</button></div></div>
+<input id="file" type="file" accept="image/*" hidden>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const DROP = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5S5 10.4 5 15a7 7 0 0 0 14 0c0-4.600-7-12.500-7-12.500Z"/></svg>';
+const LEAF = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" aria-hidden="true"><path d="M12 3c-7 5-7 13 0 17 7-4 7-12 0-17Zm0 6v13"/></svg>';
+const BELL = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7Zm4 10.500h4"/></svg>';
+
+const CAL = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V6m7-2.500V6"/></svg>';
+
+let code = store.get("code");
+let state = store.get("state");
+const invited = decodeURIComponent(/^#code=([\w%-]+)/.exec(location.hash)?.[1] || ""); // from an invitation link
+const sheet = $("#sheet"), toastEl = $("#toast");
+
+// Dates are plain local calendar days, "YYYY-MM-DD".
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+const between = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+// seasons is "spring,summer,autumn,winter" in days. A plant is due on the first day that enough
+// days have passed for the season of that day, so a long winter gap doesn't run on into spring.
+const seasonDays = (seasons, date) => +seasons.split(",")[Math.floor(((+date.slice(5, 7) + 9) % 12) / 3)];
+const everyDays = (p) => (p.seasons ? seasonDays(p.seasons, today()) : p.every_days);
+const dueDate = (p) => {
+  let n = p.every_days;
+  if (p.seasons) for (n = 1; n < seasonDays(p.seasons, addDays(p.last_watered, n)); ) n++;
+  const due = addDays(p.last_watered, n);
+  return p.snoozed_until > due ? p.snoozed_until : due;
+};
+const dueIn = (p) => between(today(), dueDate(p));
+// feed is like seasons, with 0 for seasons without feeding. Repotting is best in spring or summer.
+const feedNow = (p, date) => { const n = p.feed ? seasonDays(p.feed, date) : 0; return n > 0 && (!p.fed_on || between(p.fed_on, date) >= n); };
+const repotNow = (p, date) => !!p.repot_days && !!p.repotted_on && +date.slice(5, 7) >= 3 && +date.slice(5, 7) <= 8 && between(p.repotted_on, date) >= p.repot_days && !(p.repot_after > date);
+const firstDay = (test, from, until) => { for (let d = from; d <= until; d = addDays(d, 1)) if (test(d)) return d; };
+// Every coming day up to "until" that a plant needs something, assuming it gets it on time.
+function plan(p, until) {
+  const out = [], now = today();
+  for (let q = p, d = dueDate(q) > now ? dueDate(q) : now; d <= until; ) {
+    out.push([p.id, "water", d]);
+    q = { ...q, last_watered: d, snoozed_until: null }; d = dueDate(q);
+  }
+  for (let q = p, d; q.feed && (d = firstDay((x) => feedNow(q, x), now > (q.fed_on || "") ? now : addDays(q.fed_on, 1), until)); q = { ...q, fed_on: d }) out.push([p.id, "feed", d]);
+  const pot = p.repot_days && p.repotted_on && firstDay((x) => repotNow(p, x), now, until);
+  if (pot) out.push([p.id, "repot", pot]);
+  return out;
+}
+const dayName = (d, long) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: long ? "long" : "short", ...(long && { weekday: "long" }), ...(d.slice(0, 4) !== today().slice(0, 4) && { year: "numeric" }) }).format(new Date(d));
+const whenText = (n) => n < -1 ? `${-n} days late` : n === -1 ? "1 day late" : n === 0 ? "Water today" : n === 1 ? "Tomorrow" : `In ${n} days`;
+
+// Counts plant changes, so a slow refresh can't put older data back on the screen.
+let edits = 0, saving = 0, again = false;
+async function call(method, path, body) {
+  const saves = path.startsWith("plants");
+  if (saves) { edits++; saving++; }
+  try {
+    let r;
+    try { r = await fetch("/api/" + path, { method, headers: { "x-code": code || "", "content-type": "application/json" }, body: body && JSON.stringify(body) }); }
+    catch { throw new Error("You're offline. Try again when you have a connection."); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong. Try again."), { status: r.status });
+    return j;
+  } finally {
+    if (saves) { edits++; saving--; if (!saving && again) { again = false; setTimeout(refresh); } }
+  }
+}
+
+let toastTimer, toastMove;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function moveToast(frames, duration, easing) {
+  toastMove?.cancel();
+  return (toastMove = toastEl.animate(calm.matches ? frames.map((f) => ({ opacity: f.opacity })) : frames, { duration, easing, fill: "forwards" }));
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  if (!toastEl.matches(":popover-open")) return;
+  moveToast([{ opacity: 1, transform: "none" }, { opacity: 1, transform: "translateY(-8px)", offset: 0.3 }, { opacity: 0, transform: "translateY(70px) scale(.9)" }], 320, "ease-in").onfinish = () => toastEl.matches(":popover-open") && toastEl.hidePopover();
+}
+function toast(msg, undo) {
+  const b = $("button", toastEl);
+  $("span", toastEl).textContent = msg;
+  b.hidden = !undo;
+  b.onclick = () => { hideToast(); undo(); };
+  if (toastEl.matches(":popover-open")) toastEl.hidePopover(); // reopen so it sits above any open sheet
+  placeToast();
+  moveToast([{ opacity: 0, transform: "translateY(70px) scale(.85)" }, { opacity: 1, transform: "none" }], 480, "cubic-bezier(.3,1.6,.5,1)");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 7000 : 4000);
+}
+
+// While a sheet is open only its contents can be tapped, so the toast moves inside it.
+function placeToast() {
+  (sheet.open ? sheet : document.body).append(toastEl);
+  toastEl.showPopover();
+}
+function moveOpenToast() { if (toastEl.matches(":popover-open")) placeToast(); }
+
+// The page behind is pinned in place, otherwise phones still scroll it.
+let pinnedAt = 0;
+function openSheet() {
+  if (!sheet.open) {
+    pinnedAt = scrollY;
+    Object.assign(document.body.style, { position: "fixed", top: -pinnedAt + "px", left: 0, right: 0 });
+    sheet.showModal();
+    moveOpenToast();
+  }
+  sheet.scrollTop = 0;
+  const h = $("h1", sheet);
+  h.id = "title"; h.tabIndex = -1; h.focus({ preventScroll: true });
+}
+let dirty = false, missed = false;
+sheet.addEventListener("close", () => {
+  dirty = false;
+  document.body.removeAttribute("style");
+  scrollTo(0, pinnedAt);
+  moveOpenToast();
+  if (missed) { missed = false; render(); refresh(); }
+});
+const mayClose = () => !dirty || confirm("Discard your changes?");
+sheet.addEventListener("cancel", (e) => { if (e.target === sheet && !mayClose()) e.preventDefault(); });
+sheet.addEventListener("click", (e) => { if (e.target === sheet && mayClose()) sheet.close(); });
+
+async function refresh() {
+  const mark = edits;
+  try {
+    const fresh = await call("GET", "state");
+    if (mark !== edits) { if (saving) again = true; else refresh(); return; }
+    state = fresh; store.set("state", state); render(); tidyPhotos(); addFeeding();
+  } catch (e) {
+    if (e.status === 401) { code = null; state = null; localStorage.clear(); render(); }
+    else if (state) { render(); toast(e.message); }
+    else $("#app").innerHTML = `<h1>Plants</h1><div class="note"><p>${esc(e.message)}</p><button class="main" onclick="refresh()">Try again</button></div>`;
+  }
+}
+
+// Removes photos of deleted plants from the phone.
+async function tidyPhotos() {
+  if (!window.caches) return;
+  const keep = new Set(state.plants.map((p) => "/photo/" + p.photo));
+  for (const name of await caches.keys()) {
+    const c = await caches.open(name);
+    for (const q of await c.keys()) { const { pathname } = new URL(q.url); if (pathname.startsWith("/photo/") && !keep.has(pathname)) c.delete(q); }
+  }
+}
+
+function card(p) {
+  // Feeding goes with watering, so it's only shown around that time.
+  const n = dueIn(p), now = today(), near = n <= 0 || p.last_watered === now;
+  const extra = (label, key, done) => `<div class="extra"><span>${label}</span><button class="line" data-${key}="${esc(p.id)}">${done}</button></div>`;
+  const pct = Math.max(0, Math.min(100, (n / Math.max(1, between(p.last_watered, dueDate(p)))) * 100));
+  return `<div class="plant ${n <= 0 ? "late" : ""}"><button class="open" data-open="${esc(p.id)}">
+    ${p.photo ? `<img class="pic" src="/photo/${esc(p.photo)}" alt="">` : `<span class="pic">${LEAF}</span>`}
+    <span class="info"><span class="name">${esc(p.name)}</span><br><span class="when">${whenText(n)}${p.room ? " · " + esc(p.room) : ""}</span>
+    <span class="level" style="display:block"><i style="width:${pct}%"></i></span></span></button>
+    <div class="act"><button class="icon drop" data-water="${esc(p.id)}" aria-label="Mark ${esc(p.name)} as watered">${DROP}</button></div>${near && feedNow(p, now) ? extra("Give it plant food too", "feed", "Fed") : ""}${near && repotNow(p, now) ? extra("Check if it needs a bigger pot", "repot", "Look") : ""}</div>`;
+}
+
+const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+
+function render() {
+  if (!code) {
+    $("#app").innerHTML = `<h1>Plants</h1>${isIos && !installed ? `<div class="note"><b>First, add this app to your Home Screen</b><ol><li>Tap Share in Safari</li><li>Tap Add to Home Screen</li><li>Open Plants from your Home Screen</li></ol><p class="soft">iPhone only allows reminders from apps on the Home Screen.</p></div>` : ""}
+      <form class="note" id="login"><label>Your access code<input name="code" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(invited)}"></label><button class="main">Open my plants</button></form>`;
+    $("#login").onsubmit = async (e) => {
+      e.preventDefault();
+      code = e.target.code.value.trim();
+      try { state = await call("GET", "state"); store.set("code", code); store.set("state", state); render(); history.replaceState(null, "", "/"); addFeeding(); renewPush(); }
+      catch (err) { code = null; toast(err.message); }
+    };
+    return;
+  }
+  if (!state) { $("#app").innerHTML = "<h1>Plants</h1>"; return; }
+  const list = [...state.plants].sort((a, b) => dueIn(a) - dueIn(b) || a.name.localeCompare(b.name));
+  const due = list.filter((p) => dueIn(p) <= 0), rest = list.filter((p) => dueIn(p) > 0);
+  const title = !list.length ? "Add your first plant" : !due.length ? "Nobody's thirsty today" : due.length === 1 ? "1 plant needs water" : `${due.length} plants need water`;
+  $("#app").innerHTML = `<header><h1>${title}</h1><div class="icons">${list.length ? `<button class="icon" id="cal" aria-label="Calendar">${CAL}</button>` : ""}<button class="icon" id="bell" aria-label="Reminders">${BELL}</button></div></header>
+    ${!list.length ? `<p class="soft" style="margin-top:10px">Take a photo and the app will work out what it is and how often to water it.</p>` : ""}
+    ${canPush && Notification.permission === "default" && list.length ? `<div class="note"><p>Get a reminder on the days your plants need water.</p><button class="main" id="on">Turn on reminders</button></div>` : ""}
+    ${due.length ? `<div class="bar"><h2>Today</h2>${due.length > 1 ? `<button class="line" id="all">Water all ${due.length}</button>` : ""}</div>${due.map(card).join("")}` : ""}${rest.length ? `<h2>Coming up</h2>${rest.map(card).join("")}` : ""}
+    ${state.owner ? `<button class="line" id="friends" style="width:100%;margin-top:18px">Share with friends</button>` : ""}
+    <div class="add"><button class="main" id="add">Add a plant</button></div>`;
+  $("#add").onclick = () => edit();
+  $("#bell").onclick = reminders;
+  if ($("#friends")) $("#friends").onclick = friends;
+  if ($("#cal")) $("#cal").onclick = () => calendar();
+  if ($("#all")) $("#all").onclick = () => {
+    if (Date.now() - lastDrop < 700) return;
+    lastDrop = Date.now();
+    save(due.map((p) => ({ id: p.id, last_watered: today(), snoozed_until: null })), `${due.length} plants watered`);
+  };
+  if ($("#on")) $("#on").onclick = (e) => busy(e.target, enablePush);
+}
+const find = (id) => state.plants.find((p) => p.id === id);
+let lastDrop = 0;
+$("#app").addEventListener("click", (e) => {
+  const w = e.target.closest("[data-water]"), o = e.target.closest("[data-open]");
+  if (w) {
+    // The list moves up after a tap, so a double tap would also water the next plant.
+    if (Date.now() - lastDrop > 700) { lastDrop = Date.now(); water(find(w.dataset.water)); }
+  }
+  else if (e.target.closest("[data-feed]")) fed(e.target.closest("[data-feed]").dataset.feed);
+  else if (e.target.closest("[data-repot]")) view(find(e.target.closest("[data-repot]").dataset.repot));
+  else if (o) view(find(o.dataset.open));
+});
+
+async function busy(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { toast(e.message); } finally { btn.disabled = false; }
+}
+function put(p) {
+  const i = state.plants.findIndex((x) => x.id === p.id);
+  if (i < 0) state.plants.push(p); else state.plants[i] = p;
+  store.set("state", state); render();
+}
+// Mirrors what the server does to the history (logChange in worker.js), so it's right straight away.
+function record({ id, ...patch }, old) {
+  let ev = state.events || [];
+  const add = (kind, date) => { if (!ev.some((e) => e[0] === id && e[1] === kind && e[2] === date)) ev = [...ev, [id, kind, date]]; };
+  for (const [field, kind] of [["last_watered", "water"], ["fed_on", "feed"], ["repotted_on", "repot"]]) if (field in patch) {
+    ev = ev.filter((e) => e[0] !== id || e[1] !== kind || e[2] <= (patch[field] || ""));
+    if (patch[field]) add(kind, patch[field]);
+  }
+  if (Object.keys(patch).join() === "snoozed_until") {
+    if (old.snoozed_until > (patch.snoozed_until || "")) ev = ev.filter((e) => e[0] !== id || e[1] !== "snooze" || e[2] !== addDays(old.snoozed_until, -1));
+    if (patch.snoozed_until) add("snooze", addDays(patch.snoozed_until, -1));
+  }
+  state.events = ev;
+}
+function apply(list) {
+  for (const x of list) {
+    const i = state.plants.findIndex((p) => p.id === x.id);
+    if (i >= 0) { record(x, state.plants[i]); state.plants[i] = { ...state.plants[i], ...x }; }
+  }
+  store.set("state", state); render();
+}
+// Saves changes to one plant, or waterings of many. Each item is the plant's id with its changed fields.
+async function save(list, msg, canUndo = true) {
+  list = list.filter((x) => find(x.id));
+  if (!list.length) return;
+  const before = list.map((x) => Object.fromEntries(Object.keys(x).map((k) => [k, find(x.id)[k] ?? null])));
+  apply(list); // show it straight away, roll back if saving fails
+  const { id, ...patch } = list[0];
+  try {
+    await (list.length > 1 ? call("PUT", "plants", { plants: list }) : call("PUT", "plants/" + id, patch));
+    toast(msg, canUndo && (() => save(before, "Undone", false)));
+  } catch (e) { apply(before); toast(e.message); }
+}
+const change = (id, patch, msg) => save([{ id, ...patch }], msg);
+const fed = (id) => change(id, { fed_on: today() }, `${find(id)?.name} fed`);
+function water(p) {
+  if (p.last_watered !== today() || p.snoozed_until) return change(p.id, { last_watered: today(), snoozed_until: null }, `${p.name} watered`);
+  if (!toastEl.matches(":popover-open")) toast(`${p.name} is already marked as watered today`); // keeps an open Undo
+}
+
+// Watering intervals come from Plantfolio's open plant data (CC BY-NC-SA 4.0), kept on the phone for a week.
+const CARE_URL = "https://raw.githubusercontent.com/Luminoid/plantfolio-common-plants/main/dist/common_plants.json";
+let careJob, careSaved;
+function care() {
+  careSaved ??= store.get("care2");
+  const saved = careSaved;
+  if (saved && Date.now() - saved.at < 6048e5) return Promise.resolve(saved.list);
+  return (careJob ??= fetch(CARE_URL, { signal: AbortSignal.timeout(10000) }).then((r) => r.json()).then((all) => {
+    const list = all.filter((x) => x.typeName && x.springInterval).map((x) => {
+      const spring = x.springInterval, summer = x.summerInterval ?? spring, autumn = x.fallInterval ?? spring;
+      return { type: x.typeName, examples: x.commonExamples || "", category: x.category, seasons: [spring, summer, autumn, x.winterInterval ?? autumn].join(","),
+        light: x.lightPreference, humidity: x.humidityPreference, temp: x.temperaturePreference, toxic: x.plantToxicity, soil: x.drainagePreference, method: x.wateringMethod, growth: x.growthRate, tips: x.careTips || "" };
+    });
+    localStorage.removeItem("care"); // the older, smaller copy
+    store.set("care2", (careSaved = { at: Date.now(), list }));
+    return list;
+  }).catch(() => saved?.list || null).finally(() => { careJob = null; }));
+}
+const plain = (s) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\bcacti\b/g, "cactus").replace(/ies\b/g, "y").replace(/\b(\w{3,}[^su])s\b/g, "$1").replace(/\s+/g, " ").trim();
+// Finds the closest entry: same species first, then same common name, then same genus.
+const SYNONYMS = { "ficus retusa": "ficus microcarpa", "philodendron scandens": "philodendron hederaceum", "philodendron cordatum": "philodendron hederaceum", "crassula argentea": "crassula ovata",
+  "sansevieria": "dracaena trifasciata", "sansevieria masoniana": "dracaena trifasciata", "dracaena masoniana": "dracaena trifasciata", "sanseveria trifasciata": "dracaena trifasciata", "spatiphyllum wallisii": "spathiphyllum wallisii", "schefflera": "heptapleurum arboricola", "rhoeo spathacea": "tradescantia spathacea", "aristaloe aristata": "aloe aristata" };
+function findCare(list, name, species) {
+  const n = plain(name), [genus = "", epithet = ""] = ((s) => SYNONYMS[s] || s)(plain(species.replace(/['"‘’].*/, "").replace(/\b(x|×)\s/g, "")).replace(/ (sp|spp)\b.*/, "")).split(" ");
+  const lead = (e) => plain(e.examples.split(/[(,]/)[0]).split(" ")[0];
+  const known = genus && list.some((e) => lead(e) === genus);
+  const house = new Set(list.filter((e) => e.category.startsWith("Houseplants")).map(lead));
+  let best = null, top = 0;
+  for (const entry of list) {
+    const { type, examples, category } = entry;
+    const first = examples.split(/[(,]/)[0], main = plain(first), all = ` ${plain(examples)} `, t = plain(type);
+    const g = main.split(" ")[0];
+    const inGenus = genus && (g === genus || all.includes(` ${genus} `));
+    let score = 0, close = false;
+    if (inGenus && epithet && all.includes(` ${epithet} `)) score = main.startsWith(`${genus} ${epithet}`) ? 100 : 80;
+    else if (inGenus && g === genus) { score = 45; close = !!epithet; }
+    if (known && !inGenus) continue;
+    if (n && t === n && !(score === 45 && !category.startsWith("Houseplants") && house.has(genus))) { score += 60; close = !!genus && !inGenus; }
+    else if (n && all.includes(` ${n} `) && !epithet) score += 50;
+    if (score < 45) continue;
+    if (inGenus && /^(Aroids|Trailing Aroids|Palms|Ferns|Succulents|Cacti|Forest Cacti|Orchids|Bromeliads|Prayer Plants|Carnivorous Plant|Pitcher Plant|Crassulas|Pilea)$/.test(type) && epithet) score -= 5;
+    if (n && t.endsWith(n)) score += 8; else if (n && t.includes(n)) score += 4; // "Peace Lily" over "Aroids"
+    if (/['‘]/.test(first) && !(n && t === n)) score -= 10;
+    if (!category.startsWith("Houseplants") && !(n && t === n && !genus && !house.has(g))) score -= /Sprouts|Farm/.test(category) ? 40 : 15;
+    if (score > top) { top = score; best = { ...entry, close }; }
+  }
+  return best;
+}
+// The plant data gives feeding and repotting as sentences, such as "Fertilize monthly spring through fall".
+function feeding(tips) {
+  const all = tips.split(/(?<=\.)\s+/), t = all.find((x) => /fertiliz|\bfeed(ing)?\b/i.test(x) && !/feed the bulb/i.test(x)) || "", pot = all.find((x) => /repot/i.test(x)) || "";
+  const [, a, b] = /every (\d+)(?:-(\d+))? weeks/i.exec(t) || [];
+  const n = !t || /don't|do not|never|\bno\b/i.test(t) ? 0 : /weekly/i.test(t) ? 7 : a ? 7 * (b || a) : /monthly/i.test(t) ? 30 : /times|twice|mid-summer|sparingly|minimal/i.test(t) ? 90 : /once/i.test(t) ? 300 : 60;
+  const summer = /once in spring/i.test(t) && !/mid-summer/i.test(t) ? 0 : n, autumn = /summer(?! *fall)|growing season|active growth/i.test(t) && !/fall/i.test(t) ? 0 : summer;
+  const [, lo, hi] = /every (\d+)(?:-(\d+))? years/i.exec(pot) || [];
+  return { feed: n ? `${n},${summer},${autumn},0` : "", repot_days: 365 * (hi || lo || (/annually/i.test(pot) ? 1 : 0)) };
+}
+// Fills in feeding and repotting for plants that don't have it yet.
+async function addFeeding() {
+  if (!state.plants.some((p) => p.feed == null)) return;
+  const list = await care();
+  for (const p of list ? state.plants.filter((x) => x.feed == null) : []) {
+    const patch = feeding(findCare(list, p.name, p.species)?.tips || "");
+    try { await call("PUT", "plants/" + p.id, patch); apply([{ id: p.id, ...patch }]); } catch { return; }
+  }
+}
+const every = (n) => (n === 7 ? "every week" : n === 30 ? "every month" : n === 90 ? "every 3 months" : n === 300 ? "once a year" : n % 7 ? `every ${n} days` : `every ${n / 7} weeks`);
+function feedText(p) {
+  const f = (p.feed || "0,0,0,0").split(",").map(Number), names = ["spring", "summer", "autumn"].filter((_, i) => f[i]);
+  return names.length ? `Plant food ${every(f[0] || f[1])} in ${names.length > 2 ? "spring, summer and autumn" : names.join(" and ")}, right after watering.` : "";
+}
+function describe(seasons) {
+  const [a, b, c, d] = seasons.split(",");
+  return `${a === b ? `${a} days in spring and summer` : `${a} days in spring, ${b} in summer`}, ${c} in autumn and ${d} in winter`;
+}
+
+// Shrinks photos on the phone so uploads are quick.
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url;
+    await img.decode().catch(() => { throw new Error("That photo could not be read. Try another one."); });
+    const k = Math.min(1, 768 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.8);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// What the plant data's categories mean in a home. Window directions are for the northern hemisphere.
+const LIGHT = {
+  lowIndirect: ["Copes with low light", "Fine a few metres from a window, or near a north-facing one. It also accepts a brighter spot, out of direct sun."],
+  mediumIndirect: ["Medium light, no direct sun", "Put it 1 to 2 m from an east or west window."],
+  brightIndirect: ["Bright light, no harsh midday sun", "Put it right by an east window, or about 1 m back from a south or west window."],
+  strongDirect: ["Several hours of direct sun", "Put it right at a south or west window."],
+  outdoorFullSun: ["Full sun outdoors", "Indoors, only your sunniest south window comes close."],
+  outdoorPartialSun: ["Half a day of sun outdoors", "Indoors, put it right at an east or west window."],
+  outdoorShade: ["Shade outdoors", "Indoors, put it near a window without direct sun."],
+};
+const HUMIDITY = {
+  low: "Dry indoor air is fine.",
+  medium: "Normal indoor air is fine. Avoid the dry air right above a radiator.",
+  high: "Likes humid air, around 50% or more. Heated rooms are often drier in winter, and a humidifier helps.",
+  veryHigh: "Needs very humid air, around 60% or more. Most living rooms are too dry in winter without a humidifier.",
+};
+const METHOD = {
+  topWatering: "Pour water on the soil until it runs out of the bottom, then empty the saucer.",
+  bottomWatering: "Stand the pot in a few centimetres of water until the top of the soil feels damp, then let it drain.",
+  immersion: "Dip the pot or roots in water for about 10 minutes, then let it drain well.",
+  misting: "Mist it thoroughly and let it dry off in between.",
+};
+const SOIL = {
+  excellentDrainage: "Very loose, gritty mix such as cactus soil, in a pot with holes.",
+  wellDraining: "Loose potting soil that doesn't stay soggy, in a pot with holes.",
+  moistureRetentive: "Potting soil that holds some moisture, in a pot with holes.",
+  waterloggingTolerant: "Copes with constantly wet soil.",
+};
+const TOXIC = {
+  nonToxic: "Listed as non-toxic.",
+  mildlyToxic: "Listed as mildly toxic if chewed. Keep it out of reach of pets and children.",
+  toxic: "Listed as toxic if eaten. Keep it out of reach of pets and children.",
+  unknown: "Not known. Keep it out of reach to be safe.",
+};
+const metric = (s) => s.replace(/\btop inch\b/gi, "top 2–3 cm").replace(/\b1\/2-/g, "0.5-").replace(/(\d+(?:\.\d+)?)(?:[-–](\d+(?:\.\d+)?))?\+?\s?(inch(?:es)?|feet|ft|°F)(?![a-z])/g, (_, a, b, unit) => {
+  const to = (n) => (unit === "°F" ? Math.round((n - 32) / 1.8) : unit[0] === "i" ? Math.round(n * 2.5) : Math.round(n * 3) / 10);
+  return `${to(+a)}${b ? "–" + to(+b) : ""} ${unit === "°F" ? "°C" : unit[0] === "i" ? "cm" : "m"}`;
+});
+
+function careHtml(p, c) {
+  if (!c) return `<p class="soft">${c === null ? "The care guide couldn't be loaded. Check your connection and try again." : "No care guide found for this plant. Check that the species name is right."}${p.tip ? " " + esc(p.tip) : ""}</p>`;
+  const [light, spot] = LIGHT[c.light] || ["Unknown", ""], [min, max] = c.temp || [];
+  const indoor = !c.light.startsWith("outdoor");
+  const rows = [
+    ["Light", `<b>${light}.</b> ${spot}`],
+    ["Warmth", min == null ? "" : `<b>${min} to ${max} °C.</b> ${min <= 19 && max >= 22 ? "A heated living room is fine. " : ""}Keep it away from radiators and cold draughts.`],
+    ["Air", HUMIDITY[c.humidity]],
+    ["Water", `${METHOD[c.method] || ""} ${p.seasons ? "About every " + describe(p.seasons) + "." : `Every ${p.every_days} days, your own schedule.`}`],
+    ["Soil", SOIL[c.soil]],
+    ["Pets and children", TOXIC[c.toxic]],
+    ["Growth", { slow: "Slow.", moderate: "Moderate.", fast: "Fast." }[c.growth]],
+  ].filter((r) => r[1]);
+  const tips = metric(c.tips).split(/(?<=\.)\s+(?=[A-Z])/).filter(Boolean);
+  return `${indoor ? "" : `<p class="danger">This guide is for growing ${esc(c.type)} outdoors. Indoors, treat it as a rough guide only.</p>`}
+    <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    ${tips.length ? `<h2 style="margin:6px 0 0">Good to know</h2><ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <p class="soft" style="font-size:14px">${indoor ? "Indoor" : "Outdoor"} care for ${esc(c.type)}${c.close ? ", a related plant," : ""} from <a href="https://github.com/Luminoid/plantfolio-common-plants" target="_blank" rel="noopener" style="color:inherit">Plantfolio plant data</a>. The advice on where to put it is a rule of thumb based on that.</p>`;
+}
+
+const eventsOf = (p, kind) => (state.events || []).filter((e) => e[0] === p.id && (!kind || e[1] === kind)).map((e) => e[2]).sort();
+// If you postponed before each of the last three waterings, the gap that suited the plant is probably longer.
+function longerGap(p) {
+  const w = eventsOf(p, "water").slice(-4), snoozes = eventsOf(p, "snooze");
+  if (w.length < 4 || between(w[3], today()) > 60) return 0;
+  const gaps = [1, 2, 3].map((i) => (snoozes.some((d) => d > w[i - 1] && d <= w[i]) ? between(w[i - 1], w[i]) : 0));
+  const n = [...gaps].sort((a, b) => a - b)[1];
+  return gaps.every(Boolean) && n > everyDays(p) ? n : 0;
+}
+const longer = (p) => (longerGap(p) ? `<div class="part"><p>You postponed the last 3 waterings. The soil seems to stay moist longer than expected.</p><button class="main" id="longer">Water every ${longerGap(p)} days instead of ${everyDays(p)}</button></div>` : "");
+function historyHtml(p) {
+  const w = eventsOf(p, "water").reverse();
+  return `<div class="part"><h2>Watering history</h2>${w.length > 1 ? `<ul>${w.slice(0, 5).map((d, i) => `<li>${dayName(d)}${w[i + 1] ? `<span class="soft">, after ${between(w[i + 1], d)} days</span>` : ""}</li>`).join("")}</ul>` : `<p>Last watered ${dayName(p.last_watered)}. <span class="soft">Older waterings appear here from now on.</span></p>`}</div>`;
+}
+function feedHtml(p) {
+  const now = today(), years = Math.round((p.repot_days || 0) / 365), text = feedText(p);
+  const next = text && firstDay((d) => feedNow(p, d), now, addDays(now, 400));
+  const pot = p.repot_days && p.repotted_on && firstDay((d) => repotNow(p, d), now, addDays(now, 5000));
+  return `${text ? `<div class="part"><h2>Feeding</h2><p>${text}</p><p class="soft">${p.fed_on ? `Last fed ${dayName(p.fed_on)}. ` : ""}${next ? (next === now ? "Can be fed now." : `Next from ${dayName(next)}.`) : ""}</p>${p.fed_on === now ? "" : `<button class="line" id="fed">Fed today</button>`}</div>` : ""}
+    <div class="part"><h2>Repotting</h2><p>${years ? `About every ${years === 1 ? "year" : years + " years"}, in spring or summer.` : "No fixed schedule. Repot when roots grow out of the pot."}</p>
+    <p class="soft">${p.repotted_on ? `Last repotted ${dayName(p.repotted_on)}. ` : years ? "To get a reminder, fill in the last time under Edit. A guess is fine." : ""}${pot && pot > now ? `Next around ${dayName(pot)}.` : pot ? "It's time to check: if roots fill the pot, give it one that is 2 to 4 cm wider." : ""}</p>
+    <div class="row">${p.repotted_on === now ? "" : `<button class="line" id="repotted">Repotted today</button>`}${pot === now ? `<button class="line" id="notyet">Not needed yet</button>` : ""}</div></div>`;
+}
+
+const KINDS = { water: "Watered", feed: "Fed", repot: "Repotted", snooze: "Postponed" }, PLANS = { water: "To water", feed: "To feed", repot: "Check the pot" };
+function calendar(month = today().slice(0, 7), day = today()) {
+  dirty = false;
+  const first = month + "-01", move = (n) => { const d = new Date(first); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+  const last = addDays(move(1) + "-01", -1), now = today();
+  const events = (state.events || []).filter((e) => find(e[0])), oldest = events.reduce((a, e) => (e[1] === "water" && e[2] < a ? e[2] : a), now).slice(0, 7);
+  const past = Map.groupBy ? Map.groupBy(events, (e) => e[2]) : events.reduce((m, e) => m.set(e[2], [...(m.get(e[2]) || []), e]), new Map());
+  const next = new Map();
+  if (last >= now) for (const p of state.plants) for (const e of plan(p, last)) next.set(e[2], [...(next.get(e[2]) || []), e]);
+  const cell = (d) => {
+    const done = past.get(d) || [], todo = next.get(d) || [], n = (l, k) => l.filter((e) => e[1] === k).length;
+    const w = n(done, "water"), t = n(todo, "water"), other = [...done, ...todo].some((e) => e[1] === "feed" || e[1] === "repot");
+    return `<button data-day="${d}" aria-pressed="false" aria-label="${dayName(d, true)}${w ? `, ${w} watered` : ""}${t ? `, ${t} to water` : ""}${other ? ", feeding or repotting" : ""}"><span class="${d === now ? "now" : ""}">${+d.slice(8)}</span>${w ? `<span class="count done">${w}</span>` : ""}${t ? `<span class="count">${t}</span>` : ""}${other ? `<span class="dot"></span>` : ""}</button>`;
+  };
+  const lead = (new Date(first).getUTCDay() + 6) % 7;
+  $("#body").innerHTML = `<div><header><h1>${new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(first))}</h1><button class="line" id="close">Close</button></header>
+    <div class="row"><button class="line" id="prev" ${month <= oldest ? "disabled" : ""}>Earlier</button><button class="line" id="next" ${month >= addDays(now, 330).slice(0, 7) ? "disabled" : ""}>Later</button></div>
+    <div class="cal">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((x) => `<span>${x}</span>`).join("")}${"<i></i>".repeat(lead)}${Array.from({ length: +last.slice(8) }, (_, i) => cell(addDays(first, i))).join("")}</div>
+    <div class="key"><span><b class="count done">2</b>watered</span><span><b class="count">2</b>to water</span><span><i class="dot"></i>feeding or repotting</span></div>
+    <section id="day" aria-live="polite"></section></div>`;
+  const show = (d) => {
+    for (const b of sheet.querySelectorAll("[data-day]")) b.setAttribute("aria-pressed", b.dataset.day === d);
+    const part = (map, names) => Object.entries(names).map(([k, label]) => {
+      const l = (map.get(d) || []).filter((e) => e[1] === k).map((e) => find(e[0])).sort((a, b) => a.name.localeCompare(b.name));
+      return l.length ? `<p>${label}</p><div class="names">${l.map((p) => `<button data-plant="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</div>` : "";
+    }).join("");
+    const html = part(past, KINDS) + part(next, PLANS);
+    $("#day").innerHTML = `<h2 style="margin:6px 0 0">${d === now ? "Today" : dayName(d, true)}</h2>${html || `<p class="soft">${d < now ? "Nothing noted on this day." : "Nothing to do."}</p>`}${d > now && html ? `<p class="soft" style="font-size:14px">Expected dates. They move when you water earlier or later.</p>` : ""}`;
+    for (const b of sheet.querySelectorAll("[data-plant]")) b.onclick = () => view(find(b.dataset.plant));
+  };
+  for (const b of sheet.querySelectorAll("[data-day]")) b.onclick = () => show(b.dataset.day);
+  $("#prev").onclick = () => go(move(-1)); $("#next").onclick = () => go(move(1));
+  const go = (m) => calendar(m, m === now.slice(0, 7) ? now : m + "-01");
+  $("#close").onclick = () => sheet.close();
+  show(day); openSheet();
+}
+
+function checkPhoto(p) {
+  dirty = false;
+  let image = null, turn = 0;
+  $("#body").innerHTML = `<div><header><div><h1>What's wrong?</h1><p class="soft">${esc(p.name)}</p></div><button class="line" id="close">Close</button></header>
+    <p>Take a sharp photo of the worst leaf, in daylight. Check the underside of the leaves too, because pests hide there.</p>
+    <div class="photo" hidden></div>
+    <div class="row"><button class="line" data-pick="camera">Take photo</button><button class="line" data-pick="library">Choose photo</button></div>
+    <label>What do you notice? (optional)<textarea id="note" maxlength="300" placeholder="For example: brown tips since last week"></textarea></label>
+    <button class="main" id="go" disabled>Check photo</button>
+    <section id="result" aria-live="polite"></section></div>`;
+  const box = $("#result"), go = $("#go"), ph = $(".photo", sheet);
+  $("#close").onclick = () => sheet.close();
+  pickPhoto(async (file) => {
+    turn++; box.innerHTML = "";
+    try { image = await shrink(file); if (box.isConnected) { ph.hidden = false; ph.innerHTML = `<img src="${image}" alt="Your photo">`; go.disabled = false; } }
+    catch (e) { box.innerHTML = `<p class="danger">${esc(e.message)}</p>`; }
+  });
+  go.onclick = async () => {
+    const mine = ++turn;
+    go.disabled = true; box.innerHTML = `<p class="soft">Looking at your plant. This takes a few seconds…</p>`;
+    try {
+      const r = await call("POST", "check", { id: p.id, image, note: $("#note").value });
+      if (mine !== turn || !box.isConnected) return;
+      box.innerHTML = `${r.seen ? `<p>${esc(r.seen)}</p>` : ""}${r.healthy ? `<p><b>No problem found in this photo.</b></p>` : r.causes.map((c) => `<div class="part"><h2>${esc(c.name)}</h2><p class="soft">${{ likely: "Likely", possible: "Possible", unlikely: "Less likely" }[c.likelihood]}. ${esc(c.why)}</p><p>${esc(c.action)}</p></div>`).join("")}
+        ${r.check ? `<p><b>To be more certain:</b> ${esc(r.check)}</p>` : ""}<p class="soft" style="font-size:14px">This is an AI's guess from one photo and it can be wrong. Check before you do anything drastic, such as cutting or repotting. The photo isn't saved.</p>`;
+      box.scrollIntoView({ block: "start", behavior: "smooth" });
+    } catch (e) { if (mine === turn && box.isConnected) box.innerHTML = `<p class="danger">${esc(e.message)}</p>`; }
+    finally { go.disabled = !image; }
+  };
+  openSheet();
+}
+
+// Android's photo picker has no camera, so the camera needs its own button.
+function pickPhoto(onPick) {
+  for (const b of sheet.querySelectorAll("[data-pick]")) b.onclick = () => {
+    $("#file").toggleAttribute("capture", false);
+    if (b.dataset.pick === "camera") $("#file").setAttribute("capture", "environment");
+    $("#file").value = ""; $("#file").click();
+  };
+  $("#file").onchange = (e) => { if (e.target.files[0]) onPick(e.target.files[0]); };
+}
+
+function view(p) {
+  dirty = false;
+  const n = dueIn(p);
+  $("#body").innerHTML = `<div><header><div><h1>${esc(p.name)}</h1><p class="soft">${[p.species, p.room].filter(Boolean).map(esc).join(" · ")}</p></div><button class="line" id="close">Close</button></header>
+    ${p.photo ? `<div class="photo"><img src="/photo/${esc(p.photo)}" alt=""></div>` : ""}
+    <p style="text-align:center;font-weight:600" class="${n <= 0 ? "danger" : ""}">${n <= 1 ? whenText(n) : `Water in ${n} days`}</p>
+    <div class="row"><button class="main" id="watered">Watered</button><button class="line" id="edit">Edit</button></div>
+    ${n <= 0 ? `<button class="line" id="snooze">Soil is still moist, ask me tomorrow</button>` : ""}
+    <button class="line" id="sick">Something wrong? Check a photo</button>
+    ${longer(p)}${historyHtml(p)}${feedHtml(p)}
+    <section id="care" aria-live="polite"><p class="soft">Loading the care guide…</p></section></div>`;
+  const box = $("#care");
+  $("#close").onclick = () => sheet.close();
+  $("#edit").onclick = () => edit(find(p.id) || p);
+  $("#watered").onclick = () => { sheet.close(); water(find(p.id) || p); };
+  $("#sick").onclick = () => checkPhoto(p);
+  const act = (id, fn) => { if ($(id)) $(id).onclick = () => { sheet.close(); fn(); }; };
+  act("#fed", () => fed(p.id));
+  act("#repotted", () => change(p.id, { repotted_on: today(), repot_after: null }, `${p.name} repotted`));
+  act("#notyet", () => change(p.id, { repot_after: `${+today().slice(0, 4) + 1}-03-01` }, "I'll ask again next spring"));
+  act("#longer", () => {
+    const n = longerGap(p), list = p.seasons?.split(",");
+    if (list) list[Math.floor(((+today().slice(5, 7) + 9) % 12) / 3)] = Math.min(99, n);
+    change(p.id, list ? { seasons: list.join() } : { every_days: n }, `${p.name}: now every ${n} days`);
+  });
+  if ($("#snooze")) $("#snooze").onclick = () => { sheet.close(); change(p.id, { snoozed_until: addDays(today(), 1) }, "I'll ask again tomorrow"); };
+  openSheet();
+  care().then((list) => { if (box.isConnected) box.innerHTML = careHtml(p, list && (findCare(list, p.name, p.species) || false)); });
+}
+
+const HOME_ROOM = "Living room";
+function edit(p) {
+  const v = p || { name: "", species: "", room: HOME_ROOM, tip: "", every_days: "", last_watered: today(), seasons: null, fed_on: today(), repotted_on: null };
+  let image = null, lookup = 0;
+  const pic = () => image || (p?.photo && "/photo/" + p.photo);
+  const rooms = [...new Set([HOME_ROOM, ...state.plants.map((x) => x.room).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
+  $("#body").innerHTML = `<form><h1>${p ? esc(p.name) : "Add a plant"}</h1>
+    <div class="photo"></div>
+    <div class="row"><button type="button" class="line" data-pick="camera">Take photo</button><button type="button" class="line" data-pick="library">Choose photo</button></div>
+    <p class="soft" id="found" role="status" ${v.tip ? "" : "hidden"}>${esc(v.tip)}</p>
+    <label>Name<input name="name" required maxlength="60" value="${esc(v.name)}"></label>
+    <label>Species<input name="species" maxlength="100" value="${esc(v.species)}"></label>
+    <label>Room<select name="room"><option value="">No room</option>${rooms.map((r) => `<option ${r === v.room ? "selected" : ""}>${esc(r)}</option>`).join("")}<option id="newroom" value="">Add a new room…</option></select></label>
+    <label id="roomname" hidden>New room name<input name="new_room" maxlength="40"></label>
+    <div class="two"><label>Water every (days)<input name="every_days" type="number" inputmode="numeric" min="1" max="365" required value="${p ? everyDays(p) : ""}"></label>
+    <label>Last watered<input name="last_watered" type="date" required max="${today()}" value="${v.last_watered}"></label></div>
+    <p class="soft" id="source" role="status" hidden></p>
+    <button type="button" class="line" id="useonline" hidden></button>
+    <details><summary>Feeding and repotting</summary><div class="two"><label>Last fed<input name="fed_on" type="date" max="${today()}" value="${v.fed_on || ""}"></label>
+    <label>Last repotted<input name="repotted_on" type="date" max="${today()}" value="${v.repotted_on || ""}"></label></div><p class="soft" style="font-size:14px;margin-top:8px">Not sure? A guess is fine, or leave it empty.</p></details>
+    <div class="row"><button type="button" class="line" id="close">Cancel</button><button class="main">${p ? "Save" : "Add plant"}</button></div>
+    ${p ? `<button type="button" class="danger" id="del">Delete plant</button>` : ""}</form>`;
+  const f = $("form", sheet), found = $("#found"), ph = $(".photo", sheet);
+  let tip = v.tip;
+  let seasons = v.seasons, own = !!p && !p.seasons, estimate = null, match = null, pending = null, shrinking = null, aiSpecies = null;
+  const typed = new Set(); // fields the person filled in, which a photo result must not replace
+  f.oninput = (e) => { dirty = true; typed.add(e.target.name); };
+  f.onchange = () => { dirty = true; };
+  const days = f.elements.every_days;
+  const showSource = () => {
+    const el = $("#source"), use = $("#useonline");
+    const credit = '<a href="https://github.com/Luminoid/plantfolio-common-plants" target="_blank" rel="noopener" style="color:inherit">Plantfolio plant data</a>';
+    el.innerHTML = seasons ? `Adjusts with the seasons: ${describe(seasons)}. ${match?.seasons !== seasons ? "Based on" : match.close ? `Based on a related plant, ${esc(match.type)}, in` : `Based on ${esc(match.type)} in`} ${credit}.`
+      : own || !(f.elements.name.value || f.elements.species.value) ? "" : match === null ? "" : estimate ? "Not in the online plant data, so this is the AI's estimate." : "Not in the online plant data. Fill in the days yourself.";
+    el.hidden = !el.innerHTML;
+    use.hidden = !(match && match.seasons !== seasons);
+    if (match) use.textContent = `Use online schedule (now ${seasonDays(match.seasons, today())} days)`;
+  };
+  const useOnline = () => { seasons = match.seasons; days.value = seasonDays(seasons, today()); showSource(); };
+  // apply: fill in the days. Otherwise a different schedule is only offered as a button.
+  const lookUp = (apply = true) => {
+    const job = (pending = care().then((list) => {
+      if (job !== pending || !f.isConnected) return;
+      const name = f.elements.name.value;
+      if (list && aiSpecies && f.elements.species.value === aiSpecies && typed.has("name")) {
+        // The name was corrected to a different plant: drop the species the photo suggested.
+        const other = findCare(list, name, ""), genus = plain(aiSpecies).split(" ")[0];
+        if (other && !` ${plain(other.examples)} `.includes(` ${genus} `)) { f.elements.species.value = ""; forgetPhoto(); }
+      }
+      const species = f.elements.species.value;
+      match = list && (name || species) ? findCare(list, name, species) || false : null;
+      if (match && apply && !own) useOnline();
+      else {
+        if (!p && !own && (list || !seasons)) { seasons = null; days.value = estimate ?? ""; }
+        showSource();
+        if (!list && !own && !seasons && (name || species)) { $("#source").textContent = `The online plant data couldn't be reached. ${estimate ? "This is the AI's estimate." : "Fill in the days yourself."}`; $("#source").hidden = false; }
+      }
+    }));
+    return job;
+  };
+  const forgetPhoto = () => { aiSpecies = estimate = null; tip = ""; say(""); };
+  care();
+  if (p) { showSource(); lookUp(false); }
+  f.elements.name.onchange = () => lookUp(!p || !f.elements.species.value);
+  f.elements.species.onchange = () => { forgetPhoto(); lookUp(); };
+  days.oninput = () => { own = true; seasons = null; showSource(); };
+  $("#useonline").onclick = () => { own = false; dirty = true; useOnline(); };
+  const say = (t) => { found.hidden = !t; found.textContent = t; };
+  const draw = () => { ph.innerHTML = pic() ? `<img src="${pic()}" alt="Your plant">` : LEAF; };
+  draw();
+  const isNew = () => f.elements.room.selectedOptions[0].id === "newroom";
+  f.elements.room.onchange = () => {
+    $("#roomname").hidden = !isNew(); f.elements.new_room.required = isNew();
+    if (isNew()) f.elements.new_room.focus();
+  };
+  pickPhoto(async (file) => {
+    const mine = ++lookup;
+    try {
+      dirty = true;
+      image = await (shrinking = shrink(file)); draw();
+      if (p) return; // a new photo of a known plant doesn't need identifying
+      say("Looking at your plant…");
+      const r = await call("POST", "identify", { image });
+      if (mine !== lookup || !f.isConnected) return;
+      if (!typed.has("name")) f.elements.name.value = r.name;
+      if (!typed.has("species")) { f.elements.species.value = aiSpecies = r.species; tip = r.tip; estimate = r.every_days; }
+      lookUp();
+      say(`${r.confidence === "high" ? "This looks like" : "This might be"} ${r.name}. ${r.confidence === "high" ? "" : "Check the name before saving. "}${r.tip}`);
+    } catch (err) { if (mine === lookup && f.isConnected) say(err.message); }
+  });
+  $("#close").onclick = () => { if (mayClose()) sheet.close(); };
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    lookup++;
+    busy(f.querySelector(".main"), async () => {
+      await shrinking?.catch(() => {});
+      await pending;
+      const d = Object.fromEntries(new FormData(f));
+      if (isNew()) {
+        const room = d.new_room.trim(); // reuse "Kitchen" when someone types "kitchen"
+        if (!room) throw new Error("Give the new room a name.");
+        d.room = rooms.find((r) => r.toLowerCase() === room.toLowerCase()) || room;
+      }
+      delete d.new_room;
+      let send = { ...d, every_days: +d.every_days, tip, seasons, fed_on: d.fed_on || null, repotted_on: d.repotted_on || null };
+      if (match !== null) Object.assign(send, feeding(match ? match.tips : ""));
+      if (p) {
+        if (send.every_days === everyDays(p) && seasons === p.seasons) delete send.every_days;
+        send = Object.fromEntries(Object.entries(send).filter(([k, x]) => x !== (p[k] ?? null))); // only what changed
+        if ("every_days" in send || "seasons" in send || "last_watered" in send) send.snoozed_until = null;
+      }
+      if (image) send.image = image;
+      const saved = p && !Object.keys(send).length ? p : await call(p ? "PUT" : "POST", p ? "plants/" + p.id : "plants", send);
+      if (f.isConnected) sheet.close();
+      put(saved);
+      record({ id: saved.id, ...Object.fromEntries(Object.entries(send).filter(([k]) => ["last_watered", "fed_on", "repotted_on"].includes(k))) });
+      store.set("state", state); toast(p ? "Saved" : `${saved.name} added`);
+    });
+  };
+  if (p) $("#del").onclick = (e) => {
+    if (!confirm(`Delete ${p.name}? This can't be undone.`)) return;
+    busy(e.target, async () => { await call("DELETE", "plants/" + p.id); state.plants = state.plants.filter((x) => x.id !== p.id); store.set("state", state); if (f.isConnected) sheet.close(); render(); toast(`${p.name} deleted`); });
+  };
+  openSheet();
+}
+
+const saveTime = (hour) => call("PUT", "settings", { hour, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+async function subscribe() {
+  await navigator.serviceWorker.register("/sw.js");
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(no, 15000, new Error("Reminders couldn't start. Close the app, open it again and retry.")))]);
+  const key = Uint8Array.from(atob(state.vapid.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+  await call("POST", "subscribe", sub.toJSON());
+  return sub.toJSON().endpoint;
+}
+async function enablePush() {
+  if ((await Notification.requestPermission()) !== "granted") { render(); throw new Error("Notifications are blocked. Allow them for Plants in your phone's settings."); }
+  const endpoint = await subscribe();
+  await saveTime(); // only the time zone; the hour is shared with other phones
+  try { await call("POST", "test", { endpoint }); }
+  catch (e) {
+    // The old registration no longer works: replace it once.
+    await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe();
+    await call("POST", "test", { endpoint: await subscribe() });
+  }
+  if ($("#push")) $("#push").textContent = "Send a test notification";
+  render(); toast("Reminders are on");
+}
+// Only for the owner: friends get their own code, with their own plants.
+async function friends() {
+  dirty = false;
+  $("#body").innerHTML = `<div><header><h1>Share with friends</h1><button class="line" id="close">Close</button></header>
+    <p>Each friend gets their own code, with their own plants, photos and reminders. They can't see yours, and you can't see theirs here.</p>
+    <p class="soft">For someone you live with, share your own code instead. Then you look after the same plants.</p>
+    <form class="part"><label>Friend's name<input name="friend" required maxlength="40" autocomplete="off"></label><button class="main">Make a code</button></form>
+    <section id="list" aria-live="polite"><p class="soft">Loading…</p></section></div>`;
+  $("#close").onclick = () => sheet.close();
+  openSheet();
+  const box = $("#list"), f = $("form", sheet);
+  let homes = [];
+  const draw = () => {
+    if (!box.isConnected) return;
+    box.innerHTML = homes.map((h) => `<div class="part"><h2>${esc(h.name)}</h2><p class="soft">${h.plants === 1 ? "1 plant" : h.plants + " plants"}</p><p style="user-select:all;-webkit-user-select:all"><b>${esc(h.code)}</b></p>
+      <button class="main" data-do="share" data-id="${esc(h.id)}">Send invitation</button><div class="row"><button class="line" data-do="renew" data-id="${esc(h.id)}">New code</button><button class="line danger" data-do="remove" data-id="${esc(h.id)}">Remove</button></div></div>`).join("");
+  };
+  const share = async (h) => {
+    const text = `Here's an app that reminds you when to water your plants.\n\n1. Open ${location.origin}/#code=${h.code}\n2. Your access code: ${h.code}\n3. Add it to your home screen: on Android tap the three dots, on iPhone tap Share in Safari. Then open it from there.`;
+    if (navigator.share) return navigator.share({ text }).catch((e) => { if (e.name !== "AbortError") throw e; });
+    await navigator.clipboard.writeText(text); toast("Invitation copied");
+  };
+  box.onclick = (e) => {
+    const b = e.target.closest("[data-do]"), h = b && homes.find((x) => x.id === b.dataset.id);
+    if (h) busy(b, async () => {
+      if (b.dataset.do === "share") return share(h);
+      if (b.dataset.do === "renew") {
+        if (!confirm(`Make a new code for ${h.name}? The old one stops working. Their plants stay.`)) return;
+        h.code = (await call("PUT", "homes/" + h.id)).code; toast("New code made. Send it to them again.");
+      } else {
+        if (!confirm(`Remove ${h.name}? All their plants and photos are deleted too. This can't be undone.`)) return;
+        await call("DELETE", "homes/" + h.id); homes = homes.filter((x) => x !== h); toast(`${h.name} removed`);
+      }
+      draw();
+    });
+  };
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    busy($(".main", f), async () => { homes.unshift(await call("POST", "homes", { name: f.elements.friend.value })); f.reset(); dirty = false; draw(); });
+  };
+  try { homes = (await call("GET", "homes")).homes; draw(); } catch (e) { if (box.isConnected) box.innerHTML = `<p class="danger">${esc(e.message)}</p>`; }
+}
+function reminders() {
+  dirty = false;
+  const on = canPush && Notification.permission === "granted";
+  $("#body").innerHTML = `<div><h1>Reminders</h1>
+    ${!canPush ? `<p>${isIos && !installed ? "On iPhone, open this page in Safari, tap Share, then Add to Home Screen. Open Plants from there to turn on reminders." : "This browser doesn't support notifications."}</p>` : `<p class="soft">One notification a day, only when a plant needs water. It also says which of those plants could use plant food or a new pot.</p>
+    <label>Remind me at<select id="hour">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === state.hour ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("")}</select></label>
+    <button class="main" id="push">${on ? "Send a test notification" : "Turn on reminders"}</button>`}
+    <button class="line" id="close">Close</button><button id="switch" class="soft">Use another access code</button></div>`;
+  $("#close").onclick = () => sheet.close();
+  $("#switch").onclick = () => {
+    if (!confirm("Leave these plants on this phone? You need an access code to get back in.")) return;
+    code = null; state = null; localStorage.clear(); sheet.close(); render();
+  };
+  if (canPush) {
+    $("#push").onclick = (e) => busy(e.target, enablePush);
+    $("#hour").onchange = async (e) => { const h = +e.target.value; try { await saveTime(h); state.hour = h; store.set("state", state); toast("Reminder time saved"); } catch (err) { e.target.value = state.hour; toast(err.message); } };
+  }
+  openSheet();
+}
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(console.error);
+document.addEventListener("visibilitychange", () => { if (document.hidden || !code) return;
+  if (sheet.open) missed = true; else refresh();
+});
+render();
+if (code) refresh();
+// Phones sometimes drop their registration for notifications, so renew it each time the app opens.
+function renewPush() { if (code && state && canPush && Notification.permission === "granted") subscribe().catch(console.error); }
+renewPush();
+</script>
+</body>
+</html>

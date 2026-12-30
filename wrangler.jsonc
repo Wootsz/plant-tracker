@@ -1,0 +1,10 @@
+{
+  "name": "plants",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "plants", "database_id": "6b2ecfd3-00d6-4c4d-b1ab-66a3c0654879" }],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "observability": { "enabled": true }
+}
